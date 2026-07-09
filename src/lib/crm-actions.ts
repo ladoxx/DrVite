@@ -91,13 +91,6 @@ export async function getStaff() {
 }
 
 export async function seedCRMData() {
-  const admin = await prisma.admin.findFirst();
-  if (!admin) {
-    await prisma.admin.create({
-      data: { email: "admin@Dr.Vite.kr", password: "password", name: "관리자", role: "ADMIN" },
-    });
-  }
-
   const count = await prisma.inquiry.count();
   if (count > 0) return { seeded: false, message: "데이터가 이미 존재합니다" };
 

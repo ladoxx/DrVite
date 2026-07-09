@@ -2,10 +2,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Send, Building2, User, Mail, Phone, Package, MessageSquare, CheckCircle2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 export default function B2BInquirySection() {
   const t = useTranslations("oem");
+  const locale = useLocale();
   const [submitted, setSubmitted] = useState(false);
   return (
     <section id="inquiry" className="section-spacing bg-white">
@@ -34,7 +35,7 @@ export default function B2BInquirySection() {
             <div className="space-y-2"><label className="flex items-center gap-2 text-sm font-semibold text-brand-dark"><Package className="w-4 h-4 text-brand-gray" />{t("quantity")}</label><select className="w-full px-4 py-3.5 bg-brand-beige/50 rounded-xl text-sm outline-none border border-transparent focus:border-brand-orange/30 transition-all"><option value="">{t("quantity")}</option><option>5-10{t("moqValue")}</option><option>10-20{t("moqValue")}</option><option>20-50{t("moqValue")}</option><option>50{t("moqValue")}+</option></select></div>
             <div className="space-y-2"><label className="flex items-center gap-2 text-sm font-semibold text-brand-dark"><MessageSquare className="w-4 h-4 text-brand-gray" />{t("message")} <span className="text-brand-orange">*</span></label><textarea required rows={5} placeholder={t("message")} className="w-full px-4 py-3.5 bg-brand-beige/50 rounded-xl text-sm outline-none border border-transparent focus:border-brand-orange/30 transition-all resize-none" /></div>
             <button type="submit" className="w-full flex items-center justify-center gap-2 bg-brand-orange text-white px-8 py-4 rounded-2xl text-base font-bold hover:bg-brand-orange/90 shadow-lg shadow-brand-orange/25 transition-all"><Send className="w-5 h-5" />{t("submit")}</button>
-            <p className="text-xs text-brand-gray/50 text-center">* {t("required") || "Required"}</p>
+            <p className="text-xs text-brand-gray/50 text-center">* {locale === "en" ? "Required fields" : "필수 입력 항목입니다"}</p>
           </motion.form>
         )}
       </div>
