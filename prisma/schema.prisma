@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("ADMIN") // ADMIN, SALES_MANAGER, SALES_STAFF, READ_ONLY
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  inquiries Inquiry[]
+}
+
+model Inquiry {
+  id               String   @id @default(cuid())
+  companyName      String
+  contactPerson    String
+  email            String
+  phone            String?
+  country          String   @default("대한민국")
+  website          String?
+  businessType     String?  // distributor, retailer, brand, etc.
+  interestedProduct String?
+  moq              String?
+  requestedQty     String?
+  packagingOption  String?
+  privateLabel     Boolean  @default(false)
+  oem              Boolean  @default(false)
+  odm              Boolean  @default(false)
+  targetMarket     String?
+  message          String?
+  attachments      String?  // JSON array of URLs
+  priority         String   @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  status           String   @default("NEW") // pipeline stage
+  assignedToId     String?
+  assignedTo       Admin?   @relation(fields: [assignedToId], references: [id])
+  dueDate          DateTime?
+  tags             String?  // JSON array of tag strings
+  revenueEstimate  Float?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  activities       Activity[]
+  notes            Note[]
+  quotations       Quotation[]
+  samples          Sample[]
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  inquiryId String
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  type      String   // STATUS_CHANGE, NOTE, QUOTATION, SAMPLE, EMAIL, COMMENT, STAFF_CHANGE
+  content   String
+  userId    String?
+  createdAt DateTime @default(now())
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  inquiryId String
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  content   String
+  isInternal Boolean @default(true)
+  userId    String?
+  createdAt DateTime @default(now())
+}
+
+model Quotation {
+  id        String   @id @default(cuid())
+  inquiryId String
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  amount    Float
+  currency  String   @default("KRW")
+  details   String?  // JSON
+  status    String   @default("SENT") // DRAFT, SENT, ACCEPTED, REJECTED
+  sentAt    DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+model Sample {
+  id          String   @id @default(cuid())
+  inquiryId   String
+  inquiry     Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  productName String?
+  status      String   @default("REQUESTED") // REQUESTED, SENT, DELIVERED, FEEDBACK_RECEIVED
+  trackingNumber String?
+  sentAt      DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model WelfareOrg {
+  id          String @id @default(cuid())
+  name        String
+  description String
+  logo        String @default("")
+  coverImage  String @default("")
+  website     String @default("")
+  published   Boolean @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+model Shelter {
+  id          String   @id @default(cuid())
+  name        String
+  location    String
+  description String
+  coverImage  String   @default("")
+  published   Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  images      ShelterImage[]
+}
+
+model ShelterImage {
+  id        String   @id @default(cuid())
+  shelterId String
+  shelter   Shelter  @relation(fields: [shelterId], references: [id], onDelete: Cascade)
+  url       String
+  caption   String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model ImpactGallery {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String   @default("")
+  sortOrder Int      @default(0)
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ImpactSettings {
+  id             String @id @default(cuid())
+  heroTitle      String @default("Our Impact")
+  heroSubtitle   String @default("")
+  supportMessage String @default("")
+  published      Boolean @default(false)
+  updatedAt      DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?
+  type      String   // NEW_INQUIRY, STATUS_CHANGE, STAFF_ASSIGNED, DUE_DATE
+  title     String
+  content   String
+  inquiryId String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
