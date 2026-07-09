@@ -34,10 +34,11 @@ RUN chmod +x /app/entrypoint.sh
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 
+RUN mkdir -p /app/src/generated
+COPY --from=builder /app/src/generated/prisma ./src/generated/prisma
 RUN mkdir -p /app/data
 RUN chown -R nextjs:nodejs /app
 
