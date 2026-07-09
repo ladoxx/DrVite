@@ -41,7 +41,7 @@ model Inquiry {
   priority         String   @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
   status           String   @default("NEW") // pipeline stage
   assignedToId     String?
-  assignedTo       Admin?   @relation(fields: [assignedToId], references: [id])
+  assignedTo       Admin?   @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
   dueDate          DateTime?
   tags             String?  // JSON array of tag strings
   revenueEstimate  Float?
@@ -52,6 +52,11 @@ model Inquiry {
   notes            Note[]
   quotations       Quotation[]
   samples          Sample[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([assignedToId])
+  @@index([createdAt])
 }
 
 model Activity {
@@ -62,6 +67,9 @@ model Activity {
   content   String
   userId    String?
   createdAt DateTime @default(now())
+
+  @@index([inquiryId])
+  @@index([createdAt])
 }
 
 model Note {
@@ -158,4 +166,6 @@ model Notification {
   inquiryId String?
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([userId, read])
 }

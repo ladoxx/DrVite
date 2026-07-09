@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { createSession, destroySession, getSession } from "@/lib/session";
 import crypto from "node:crypto";
 
 function hashPassword(password: string): string {
@@ -19,6 +20,15 @@ function verifyPassword(password: string, stored: string): boolean {
 export async function checkAdminExists(): Promise<boolean> {
   const count = await prisma.admin.count();
   return count > 0;
+}
+
+export async function getCurrentAdmin() {
+  const session = await getSession();
+  if (!session) return null;
+  return prisma.admin.findUnique({
+    where: { email: session.email },
+    select: { id: true, email: true, name: true, role: true },
+  });
 }
 
 export async function createFirstAdmin(email: string, password: string): Promise<{ success: boolean; error?: string }> {
@@ -60,5 +70,11 @@ export async function loginAdmin(email: string, password: string): Promise<{ suc
     return { success: false, error: "Invalid email or password" };
   }
 
+  await createSession(admin.email, admin.role);
+  revalidatePath("/admin/login");
   return { success: true };
+}
+
+export async function logoutAdmin(): Promise<void> {
+  await destroySession();
 }

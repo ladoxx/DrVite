@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import {
   getCRMStats, getInquiries, getInquiry, updateInquiryStatus,
-  assinInquiry, addNote, seedCRMData, getStaff,
+  assignInquiry, addNote, seedCRMData, getStaff,
 } from "@/lib/crm-actions";
 import { PIPELINE_STAGES, type InquiryStatus } from "@/lib/crm-constants";
 

@@ -14,7 +14,6 @@ services:
       - DATABASE_URL=file:/app/data/dev.db
     volumes:
       - drvite-data:/app/data
-      - ./prisma:/app/prisma
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
       interval: 30s

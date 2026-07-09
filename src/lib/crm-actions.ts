@@ -74,7 +74,7 @@ export async function updateInquiryStatus(id: string, status: InquiryStatus) {
   return updated;
 }
 
-export async function assinInquiry(id: string, assignedToId: string) {
+export async function assignInquiry(id: string, assignedToId: string) {
   await prisma.inquiry.update({ where: { id }, data: { assignedToId } });
   await prisma.activity.create({ data: { inquiryId: id, type: "STAFF_CHANGE", content: `담당자 변경` } });
   revalidatePath("/admin/crm");
