@@ -11,6 +11,7 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npx prisma generate
+RUN npx prisma migrate deploy --schema=/app/prisma/schema.prisma || npx prisma db push --schema=/app/prisma/schema.prisma
 RUN npm run build
 
 # Stage 2: Production
@@ -26,20 +27,15 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/messages ./messages
-COPY --from=builder /app/docker-entrypoint.sh ./entrypoint.sh
-RUN chmod +x /app/entrypoint.sh
+
+RUN mkdir -p /app/data
+COPY --from=builder /app/prisma/dev.db /app/data/dev.db
+COPY --from=builder /app/prisma/migrations ./prisma/migrations
 
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 
-COPY --from=builder /app/src/generated/prisma ./src/generated/prisma
-COPY --from=builder /app/node_modules/.bin ./node_modules/.bin
-COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
-COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
-
-RUN mkdir -p /app/data
 RUN chown -R nextjs:nodejs /app
 
 USER nextjs
@@ -49,4 +45,4 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-ENTRYPOINT ["/app/entrypoint.sh"]
+CMD ["node", "server.js"]
