@@ -9,9 +9,10 @@ RUN npm install
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV DATABASE_URL="file:./prisma/dev.db"
 
 RUN npx prisma generate
-RUN npx prisma migrate deploy --schema=/app/prisma/schema.prisma || npx prisma db push --schema=/app/prisma/schema.prisma
+RUN npx prisma migrate deploy || npx prisma db push
 RUN npm run build
 
 # Stage 2: Production
