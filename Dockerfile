@@ -29,14 +29,15 @@ RUN adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/messages ./messages
-
-RUN mkdir -p /app/data
-COPY --from=builder /app/prisma/dev.db /app/data/dev.db
 COPY --from=builder /app/prisma/migrations ./prisma/migrations
+COPY --from=builder /app/prisma/dev.db ./prisma/prebuilt.db
+COPY --from=builder /app/docker-entrypoint.sh ./entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 
+RUN mkdir -p /app/data
 RUN chown -R nextjs:nodejs /app
 
 USER nextjs
@@ -46,4 +47,4 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-CMD ["node", "server.js"]
+ENTRYPOINT ["/app/entrypoint.sh"]
