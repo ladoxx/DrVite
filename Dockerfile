@@ -32,11 +32,10 @@ COPY --from=builder /app/messages ./messages
 COPY --from=builder /app/docker-entrypoint.sh ./entrypoint.sh
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/package-lock.json ./package-lock.json
+COPY --from=builder /app/node_modules ./node_modules
 
 RUN mkdir -p /app/data
 RUN chmod +x /app/entrypoint.sh
-
-RUN npm install --omit=dev
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
