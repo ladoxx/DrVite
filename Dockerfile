@@ -4,7 +4,7 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm ci
+RUN npm install
 
 COPY . .
 
@@ -36,7 +36,7 @@ COPY --from=builder /app/package-lock.json ./package-lock.json
 RUN mkdir -p /app/data
 RUN chmod +x /app/entrypoint.sh
 
-RUN npm ci --omit=dev
+RUN npm install --omit=dev
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
